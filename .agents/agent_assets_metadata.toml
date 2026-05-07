@@ -1,0 +1,20 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "8K6vuuH0D9t9P4tPWDZRB"
+uri = "file://artifacts/mobile/assets/images/icon.png"
+type = "image"
+title = "mamacare app icon"
+
+[[generated]]
+id = "wCwGs4rEkp6UbuJEsdZHr"
+uri = "file://artifacts/mobile/assets/images/splash.png"
+type = "image"
+title = "mamacare splash screen"
+
+[[generated]]
+id = "I3Bs1XSeAttO-N_x6oo5M"
+uri = "file://artifacts/mobile/assets/images/pregnancy-hero.png"
+type = "image"
+title = "pregnancy tracking illustration"

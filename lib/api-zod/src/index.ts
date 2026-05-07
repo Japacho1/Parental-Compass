@@ -1,2 +1,8 @@
 export * from "./generated/api";
-export * from "./generated/types";
+export type {
+  GeminiConversation,
+  GeminiConversationWithMessages,
+  GeminiMessage,
+  GeminiError,
+  HealthStatus,
+} from "./generated/types";
