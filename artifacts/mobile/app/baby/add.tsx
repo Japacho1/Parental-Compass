@@ -15,6 +15,7 @@ import * as Haptics from "expo-haptics";
 import { useColors } from "@/hooks/useColors";
 import { useApp } from "@/contexts/AppContext";
 import { generateVaccineSchedule } from "@/data/weeklyData";
+import DatePickerField from "@/components/DatePickerField";
 
 export default function AddBabyScreen() {
   const insets = useSafeAreaInsets();
@@ -32,13 +33,11 @@ export default function AddBabyScreen() {
   const topInset = Platform.OS === "web" ? 67 : insets.top;
   const bottomInset = Platform.OS === "web" ? 34 : insets.bottom;
 
-  const validateDate = (date: string) => /^\d{4}-\d{2}-\d{2}$/.test(date);
-
   const handleSave = async () => {
     setError("");
     if (!name.trim()) { setError("Baby name is required"); return; }
-    if (!birthDate.trim() || !validateDate(birthDate)) {
-      setError("Enter a valid birth date (YYYY-MM-DD)");
+    if (!birthDate) {
+      setError("Please select a birth date");
       return;
     }
 
@@ -95,16 +94,13 @@ export default function AddBabyScreen() {
           />
         </Field>
 
-        <Field label="Date of Birth" colors={colors}>
-          <TextInput
-            style={[styles.input, { color: colors.foreground, borderColor: colors.border, backgroundColor: colors.card }]}
-            placeholder="YYYY-MM-DD"
-            placeholderTextColor={colors.mutedForeground}
-            value={birthDate}
-            onChangeText={setBirthDate}
-            keyboardType="numbers-and-punctuation"
-          />
-        </Field>
+        <DatePickerField
+          label="Date of Birth"
+          value={birthDate}
+          onChange={setBirthDate}
+          placeholder="Tap to select birth date"
+          maxDate={new Date()}
+        />
 
         <Field label="Gender" colors={colors}>
           <View style={styles.genderRow}>
@@ -168,7 +164,7 @@ export default function AddBabyScreen() {
         <View style={[styles.vaccineBanner, { backgroundColor: colors.accent + "18", borderColor: colors.accent + "40" }]}>
           <Ionicons name="shield-checkmark" size={20} color={colors.accent} />
           <Text style={[styles.vaccineBannerText, { color: colors.foreground }]}>
-            A full vaccine schedule will be automatically generated based on the birth date.
+            A full vaccine schedule will be automatically generated and reminders will be set up based on the birth date.
           </Text>
         </View>
 

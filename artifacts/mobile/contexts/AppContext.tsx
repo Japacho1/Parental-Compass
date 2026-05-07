@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { scheduleVaccineNotifications } from "@/utils/notifications";
 
 export interface BabyProfile {
   id: string;
@@ -148,12 +149,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const updated = [...state.babies, baby];
     await AsyncStorage.setItem(STORAGE_KEYS.BABIES, JSON.stringify(updated));
     setState((prev) => ({ ...prev, babies: updated }));
+    scheduleVaccineNotifications(updated).catch(() => {});
   };
 
   const updateBaby = async (id: string, updates: Partial<BabyProfile>) => {
     const updated = state.babies.map((b) => (b.id === id ? { ...b, ...updates } : b));
     await AsyncStorage.setItem(STORAGE_KEYS.BABIES, JSON.stringify(updated));
     setState((prev) => ({ ...prev, babies: updated }));
+    scheduleVaccineNotifications(updated).catch(() => {});
   };
 
   const deleteBaby = async (id: string) => {

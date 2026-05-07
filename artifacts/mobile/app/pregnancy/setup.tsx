@@ -4,7 +4,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -14,6 +13,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
 import { useColors } from "@/hooks/useColors";
 import { useApp, calculateDueDate } from "@/contexts/AppContext";
+import DatePickerField from "@/components/DatePickerField";
 
 export default function PregnancySetupScreen() {
   const insets = useSafeAreaInsets();
@@ -29,10 +29,8 @@ export default function PregnancySetupScreen() {
   const topInset = Platform.OS === "web" ? 67 : insets.top;
   const bottomInset = Platform.OS === "web" ? 34 : insets.bottom;
 
-  const validateDate = (date: string) => /^\d{4}-\d{2}-\d{2}$/.test(date);
-
   const getDueDate = () => {
-    if (!validateDate(lmpDate)) return null;
+    if (!lmpDate) return null;
     return calculateDueDate(lmpDate);
   };
 
@@ -40,8 +38,8 @@ export default function PregnancySetupScreen() {
 
   const handleSave = async () => {
     setError("");
-    if (!validateDate(lmpDate)) {
-      setError("Enter a valid date (YYYY-MM-DD)");
+    if (!lmpDate) {
+      setError("Please select your last menstrual period date");
       return;
     }
 
@@ -93,20 +91,14 @@ export default function PregnancySetupScreen() {
           </Text>
         </View>
 
-        <View style={styles.field}>
-          <Text style={[styles.label, { color: colors.foreground }]}>Last Menstrual Period (LMP)</Text>
-          <View style={[styles.inputRow, { borderColor: colors.border, backgroundColor: colors.card }]}>
-            <Ionicons name="calendar-outline" size={20} color={colors.mutedForeground} />
-            <TextInput
-              style={[styles.input, { color: colors.foreground }]}
-              placeholder="YYYY-MM-DD (e.g. 2025-01-15)"
-              placeholderTextColor={colors.mutedForeground}
-              value={lmpDate}
-              onChangeText={setLmpDate}
-              keyboardType="numbers-and-punctuation"
-            />
-          </View>
-        </View>
+        <DatePickerField
+          label="Last Menstrual Period (LMP)"
+          value={lmpDate}
+          onChange={setLmpDate}
+          placeholder="Tap to select date"
+          maxDate={new Date()}
+          minDate={new Date(Date.now() - 42 * 7 * 24 * 60 * 60 * 1000)}
+        />
 
         {previewDue && (
           <View style={[styles.previewCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
@@ -175,10 +167,6 @@ const styles = StyleSheet.create({
   heroCard: { borderRadius: 20, padding: 24, alignItems: "center", gap: 12 },
   heroTitle: { fontSize: 20, fontFamily: "Inter_700Bold", textAlign: "center" },
   heroSub: { fontSize: 14, fontFamily: "Inter_400Regular", textAlign: "center", lineHeight: 22 },
-  field: { gap: 8 },
-  label: { fontSize: 14, fontFamily: "Inter_600SemiBold" },
-  inputRow: { flexDirection: "row", alignItems: "center", borderWidth: 1.5, borderRadius: 14, paddingHorizontal: 16, paddingVertical: 14, gap: 12 },
-  input: { flex: 1, fontSize: 16, fontFamily: "Inter_400Regular" },
   previewCard: { borderRadius: 16, padding: 18, borderWidth: 1, gap: 14 },
   previewRow: { flexDirection: "row", alignItems: "center", gap: 14 },
   previewLabel: { fontSize: 12, fontFamily: "Inter_400Regular" },
