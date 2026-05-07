@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
 import { useColors } from "@/hooks/useColors";
 import { useApp, type BabyProfile, type VaccineRecord, type FeedingRecord, type SleepRecord } from "@/contexts/AppContext";
+import GrowthChart from "@/components/GrowthChart";
 
 type DetailTab = "overview" | "vaccines" | "feeding" | "sleep" | "milestones";
 
@@ -28,8 +29,10 @@ export default function BabyDetailScreen() {
   const baby = babies.find((b) => b.id === id);
   const [activeTab, setActiveTab] = useState<DetailTab>("overview");
   const [showAddWeight, setShowAddWeight] = useState(false);
+  const [showAddHeight, setShowAddHeight] = useState(false);
   const [showAddFeeding, setShowAddFeeding] = useState(false);
   const [newWeight, setNewWeight] = useState("");
+  const [newHeight, setNewHeight] = useState("");
   const [newFeedType, setNewFeedType] = useState<FeedingRecord["type"]>("breast");
 
   const topInset = Platform.OS === "web" ? 67 : insets.top;
@@ -62,6 +65,15 @@ export default function BabyDetailScreen() {
     await updateBaby(baby.id, { weightRecords: [...baby.weightRecords, record] });
     setNewWeight("");
     setShowAddWeight(false);
+  };
+
+  const handleAddHeight = async () => {
+    if (!newHeight) return;
+    await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    const record = { date: new Date().toISOString().split("T")[0] ?? "", height: parseFloat(newHeight), unit: "cm" as const };
+    await updateBaby(baby.id, { heightRecords: [...baby.heightRecords, record] });
+    setNewHeight("");
+    setShowAddHeight(false);
   };
 
   const handleAddFeeding = async () => {
@@ -164,19 +176,30 @@ export default function BabyDetailScreen() {
       >
         {activeTab === "overview" && (
           <View style={{ gap: 16 }}>
-            <TouchableOpacity
-              style={[styles.addCard, { borderColor: themeColor, backgroundColor: `${themeColor}10` }]}
-              onPress={() => setShowAddWeight(true)}
-            >
-              <Ionicons name="scale-outline" size={22} color={themeColor} />
-              <Text style={[styles.addCardText, { color: themeColor }]}>Record Today's Weight</Text>
-            </TouchableOpacity>
+            {/* Record buttons row */}
+            <View style={styles.recordBtnRow}>
+              <TouchableOpacity
+                style={[styles.recordBtn, { borderColor: themeColor, backgroundColor: `${themeColor}10` }]}
+                onPress={() => { setShowAddHeight(false); setShowAddWeight((v) => !v); }}
+              >
+                <Ionicons name="scale-outline" size={20} color={themeColor} />
+                <Text style={[styles.recordBtnText, { color: themeColor }]}>Weight</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.recordBtn, { borderColor: "#7B6CF6", backgroundColor: "#7B6CF610" }]}
+                onPress={() => { setShowAddWeight(false); setShowAddHeight((v) => !v); }}
+              >
+                <Ionicons name="resize-outline" size={20} color="#7B6CF6" />
+                <Text style={[styles.recordBtnText, { color: "#7B6CF6" }]}>Height</Text>
+              </TouchableOpacity>
+            </View>
 
             {showAddWeight && (
               <View style={[styles.inlineForm, { backgroundColor: colors.card, borderColor: colors.border }]}>
+                <Text style={[styles.label, { color: colors.foreground }]}>Weight (kg)</Text>
                 <TextInput
                   style={[styles.inlineInput, { color: colors.foreground, borderColor: colors.border }]}
-                  placeholder="Weight in kg (e.g. 5.2)"
+                  placeholder="e.g. 5.2"
                   placeholderTextColor={colors.mutedForeground}
                   value={newWeight}
                   onChangeText={setNewWeight}
@@ -194,17 +217,48 @@ export default function BabyDetailScreen() {
               </View>
             )}
 
-            {baby.weightRecords.length > 0 && (
-              <View style={[styles.infoCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-                <Text style={[styles.cardTitle, { color: colors.foreground }]}>Weight History</Text>
-                {baby.weightRecords.slice(-5).reverse().map((r, i) => (
-                  <View key={i} style={[styles.histRow, { borderTopColor: colors.border }]}>
-                    <Text style={[styles.histDate, { color: colors.mutedForeground }]}>{new Date(r.date).toLocaleDateString()}</Text>
-                    <Text style={[styles.histVal, { color: colors.foreground }]}>{r.weight} {r.unit}</Text>
-                  </View>
-                ))}
+            {showAddHeight && (
+              <View style={[styles.inlineForm, { backgroundColor: colors.card, borderColor: colors.border }]}>
+                <Text style={[styles.label, { color: colors.foreground }]}>Height (cm)</Text>
+                <TextInput
+                  style={[styles.inlineInput, { color: colors.foreground, borderColor: colors.border }]}
+                  placeholder="e.g. 62"
+                  placeholderTextColor={colors.mutedForeground}
+                  value={newHeight}
+                  onChangeText={setNewHeight}
+                  keyboardType="decimal-pad"
+                  autoFocus
+                />
+                <View style={styles.inlineRow}>
+                  <TouchableOpacity style={[styles.inlineBtn, { borderColor: colors.border }]} onPress={() => setShowAddHeight(false)}>
+                    <Text style={[styles.inlineBtnText, { color: colors.mutedForeground }]}>Cancel</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity style={[styles.inlineBtn, { backgroundColor: "#7B6CF6", borderColor: "#7B6CF6" }]} onPress={handleAddHeight}>
+                    <Text style={[styles.inlineBtnText, { color: "#fff" }]}>Save</Text>
+                  </TouchableOpacity>
+                </View>
               </View>
             )}
+
+            {/* Weight growth chart */}
+            <GrowthChart
+              type="weight"
+              gender={baby.gender}
+              birthDate={baby.birthDate}
+              records={baby.weightRecords.map((r) => ({ date: r.date, value: r.weight }))}
+              unit="kg"
+              color={themeColor}
+            />
+
+            {/* Height growth chart */}
+            <GrowthChart
+              type="height"
+              gender={baby.gender}
+              birthDate={baby.birthDate}
+              records={baby.heightRecords.map((r) => ({ date: r.date, value: r.height }))}
+              unit="cm"
+              color="#7B6CF6"
+            />
 
             <View style={[styles.infoCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
               <Text style={[styles.cardTitle, { color: colors.foreground }]}>Quick Stats</Text>
@@ -479,6 +533,9 @@ const styles = StyleSheet.create({
   emptyState: { alignItems: "center", gap: 12, paddingVertical: 40 },
   emptyText: { fontSize: 14, fontFamily: "Inter_400Regular" },
   label: { fontSize: 14, fontFamily: "Inter_600SemiBold" },
+  recordBtnRow: { flexDirection: "row", gap: 10 },
+  recordBtn: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, padding: 14, borderRadius: 14, borderWidth: 1.5, borderStyle: "dashed" },
+  recordBtnText: { fontSize: 14, fontFamily: "Inter_600SemiBold" },
   milestoneRow: { flexDirection: "row", alignItems: "center", gap: 12, padding: 16, borderRadius: 14, borderWidth: 1 },
   milestoneDot: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
   milestoneName: { fontSize: 14, fontFamily: "Inter_600SemiBold" },

@@ -12,6 +12,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useColors } from "@/hooks/useColors";
 import { useApp } from "@/contexts/AppContext";
+import GrowthChart from "@/components/GrowthChart";
 
 type Tab = "vaccines" | "growth" | "records";
 
@@ -247,15 +248,19 @@ function GrowthTab({ baby, colors }: {
   const latestWeight = baby.weightRecords[baby.weightRecords.length - 1];
   const latestHeight = baby.heightRecords[baby.heightRecords.length - 1];
 
+  const weightData = baby.weightRecords.map((r) => ({ date: r.date, value: r.weight }));
+  const heightData = baby.heightRecords.map((r) => ({ date: r.date, value: r.height }));
+
   return (
     <View style={{ gap: 16 }}>
+      {/* Current stats */}
       <View style={styles.growthRow}>
         <View style={[styles.growthCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <Ionicons name="scale-outline" size={28} color="#5BB8A6" />
           <Text style={[styles.growthValue, { color: colors.foreground }]}>
-            {latestWeight ? `${latestWeight.weight} ${latestWeight.unit}` : "—"}
+            {latestWeight ? `${latestWeight.weight}` : "—"}
           </Text>
-          <Text style={[styles.growthLabel, { color: colors.mutedForeground }]}>Weight</Text>
+          <Text style={[styles.growthLabel, { color: colors.mutedForeground }]}>Weight (kg)</Text>
           {latestWeight && (
             <Text style={[styles.growthDate, { color: colors.mutedForeground }]}>
               {new Date(latestWeight.date).toLocaleDateString()}
@@ -265,9 +270,9 @@ function GrowthTab({ baby, colors }: {
         <View style={[styles.growthCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <Ionicons name="resize-outline" size={28} color="#7B6CF6" />
           <Text style={[styles.growthValue, { color: colors.foreground }]}>
-            {latestHeight ? `${latestHeight.height} ${latestHeight.unit}` : "—"}
+            {latestHeight ? `${latestHeight.height}` : "—"}
           </Text>
-          <Text style={[styles.growthLabel, { color: colors.mutedForeground }]}>Height</Text>
+          <Text style={[styles.growthLabel, { color: colors.mutedForeground }]}>Height (cm)</Text>
           {latestHeight && (
             <Text style={[styles.growthDate, { color: colors.mutedForeground }]}>
               {new Date(latestHeight.date).toLocaleDateString()}
@@ -276,21 +281,24 @@ function GrowthTab({ baby, colors }: {
         </View>
       </View>
 
-      {baby.weightRecords.length > 0 && (
-        <View style={[styles.historyCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-          <Text style={[styles.historyTitle, { color: colors.foreground }]}>Weight History</Text>
-          {baby.weightRecords.slice(-5).reverse().map((r, i) => (
-            <View key={i} style={[styles.historyRow, { borderTopColor: colors.border }]}>
-              <Text style={[styles.historyDate, { color: colors.mutedForeground }]}>
-                {new Date(r.date).toLocaleDateString()}
-              </Text>
-              <Text style={[styles.historyValue, { color: colors.foreground }]}>
-                {r.weight} {r.unit}
-              </Text>
-            </View>
-          ))}
-        </View>
-      )}
+      {/* WHO Growth Charts */}
+      <GrowthChart
+        type="weight"
+        gender={baby.gender}
+        birthDate={baby.birthDate}
+        records={weightData}
+        unit="kg"
+        color="#5BB8A6"
+      />
+
+      <GrowthChart
+        type="height"
+        gender={baby.gender}
+        birthDate={baby.birthDate}
+        records={heightData}
+        unit="cm"
+        color="#7B6CF6"
+      />
 
       <View style={[styles.milestonePreview, { backgroundColor: colors.secondary, borderColor: colors.border }]}>
         <Ionicons name="flag-outline" size={20} color={colors.primary} />
