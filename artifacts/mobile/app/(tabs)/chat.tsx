@@ -41,7 +41,7 @@ export default function ChatScreen() {
     {
       id: "welcome",
       role: "assistant",
-      content: `Hello${user?.name ? `, ${user.name}` : ""}! I'm MamaCare AI, your pregnancy and baby care assistant. Ask me anything about pregnancy, newborn care, vaccinations, or child development. I'm here to support you on this wonderful journey!`,
+      content: `Hello${user?.name ? `, ${user.name}` : ""}! I'm MotherKeya AI, your pregnancy and baby care assistant. Ask me anything about pregnancy, newborn care, vaccinations, or child development. I'm here to support you on this wonderful journey!`,
       timestamp: new Date(),
     },
   ]);

@@ -72,7 +72,7 @@ export default function LoginScreen() {
           <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
             {mode === "login"
               ? "Sign in to access your care journey"
-              : "Start your MamaCare journey today"}
+              : "Start your MotherKeya journey today"}
           </Text>
         </View>
 

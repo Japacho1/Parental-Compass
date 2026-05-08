@@ -87,14 +87,21 @@ export default function SettingsScreen() {
           onPress: () => router.push("/(tabs)/chat"),
         },
         {
+          icon: "shield-outline" as const,
+          label: "Admin Panel",
+          sublabel: "Manage app data & notifications",
+          color: "#1a1a2e",
+          onPress: () => router.push("/admin"),
+        },
+        {
           icon: "information-circle-outline" as const,
-          label: "About MamaCare",
+          label: "About MotherKeya",
           sublabel: "Version 1.0.0",
           color: colors.mutedForeground,
           onPress: () =>
             Alert.alert(
-              "MamaCare",
-              "Version 1.0.0\n\nMamaCare is your comprehensive pregnancy and baby care companion. Track growth, vaccinations, feedings, and get AI-powered guidance.\n\nFor medical emergencies, always contact your healthcare provider."
+              "MotherKeya",
+              "Version 1.0.0\n\nMotherKeya is your comprehensive pregnancy and baby care companion. Track growth, vaccinations, feedings, and get AI-powered guidance.\n\nFor medical emergencies, always contact your healthcare provider."
             ),
         },
       ],
@@ -166,7 +173,7 @@ export default function SettingsScreen() {
         <View style={[styles.disclaimerCard, { backgroundColor: colors.secondary, borderColor: colors.border }]}>
           <Ionicons name="information-circle-outline" size={18} color={colors.accent} />
           <Text style={[styles.disclaimerText, { color: colors.mutedForeground }]}>
-            MamaCare provides health information for educational purposes only. Always consult a qualified healthcare provider for medical advice.
+            MotherKeya provides health information for educational purposes only. Always consult a qualified healthcare provider for medical advice.
           </Text>
         </View>
 

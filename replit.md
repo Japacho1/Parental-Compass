@@ -1,4 +1,4 @@
-# MamaCare
+# MotherKeya
 
 A comprehensive pregnancy and baby care mobile app built with Expo (React Native). Tracks pregnancy week-by-week, manages multiple baby profiles, handles vaccination schedules, records growth data, provides an AI-powered chatbot (Gemini), stores emergency contacts, and supports offline-first usage with AsyncStorage.
 

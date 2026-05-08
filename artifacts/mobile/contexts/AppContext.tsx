@@ -101,10 +101,10 @@ interface AppContextType extends AppState {
 const AppContext = createContext<AppContextType | null>(null);
 
 const STORAGE_KEYS = {
-  USER: "mamacare:user",
-  BABIES: "mamacare:babies",
-  PREGNANCIES: "mamacare:pregnancies",
-  EMERGENCY_CONTACTS: "mamacare:emergencyContacts",
+  USER: "motherkeya:user",
+  BABIES: "motherkeya:babies",
+  PREGNANCIES: "motherkeya:pregnancies",
+  EMERGENCY_CONTACTS: "motherkeya:emergencyContacts",
 };
 
 export function AppProvider({ children }: { children: React.ReactNode }) {

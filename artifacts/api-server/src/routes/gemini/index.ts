@@ -5,7 +5,7 @@ import { eq } from "drizzle-orm";
 
 const router = Router();
 
-const SYSTEM_PROMPT = `You are MamaCare AI, a warm and knowledgeable assistant specializing in pregnancy and baby care. You provide accurate, evidence-based health information about:
+const SYSTEM_PROMPT = `You are MotherKeya AI, a warm and knowledgeable assistant specializing in pregnancy and baby care. You provide accurate, evidence-based health information about:
 - Pregnancy stages, symptoms, and development
 - Newborn and baby care
 - Breastfeeding and nutrition

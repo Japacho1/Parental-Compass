@@ -1,6 +1,6 @@
 kind = "mobile"
 previewPath = "/"
-title = "Mamacare - Pregnancy & Baby Care"
+title = "MotherKeya - Pregnancy & Baby Care"
 version = "1.0.0"
 id = "artifacts/mobile"
 router = "expo-domain"
