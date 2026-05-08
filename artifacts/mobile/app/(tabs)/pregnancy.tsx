@@ -14,6 +14,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useColors } from "@/hooks/useColors";
 import { useApp, calculateWeekFromLmp, getDaysUntilDue } from "@/contexts/AppContext";
 import { getWeekData } from "@/data/weeklyData";
+import BabySizeCard from "@/components/BabySizeCard";
 
 export default function PregnancyScreen() {
   const insets = useSafeAreaInsets();
@@ -85,11 +86,8 @@ export default function PregnancyScreen() {
             <View style={styles.trimesterBadge}>
               <Text style={styles.trimesterText}>{trimesterLabel}</Text>
             </View>
-            <Text style={styles.heroSize}>Baby is the size of a</Text>
-            <Text style={styles.heroSizeComp}>{weekData.sizeComparison}</Text>
-            <Text style={styles.heroMeasure}>
-              {weekData.babyLength} · {weekData.babyWeight}
-            </Text>
+            <Text style={styles.heroSize}>Week {currentWeek} of 40</Text>
+            <Text style={styles.heroSizeComp}>{weekData.babySize}</Text>
             {daysLeft !== null && (
               <Text style={styles.heroDays}>
                 {daysLeft > 0 ? `${daysLeft} days to go` : "Due date reached!"}
@@ -116,6 +114,14 @@ export default function PregnancyScreen() {
           <Ionicons name="create-outline" size={18} color={colors.primary} />
           <Text style={[styles.setupCardText, { color: colors.primary }]}>Edit pregnancy details</Text>
         </TouchableOpacity>
+
+        <BabySizeCard
+          sizeComparison={weekData.sizeComparison}
+          babyLength={weekData.babyLength}
+          babyWeight={weekData.babyWeight}
+          week={currentWeek}
+          trimesterColor={trimesterColor}
+        />
 
         <InfoSection
           title="Baby Development"
