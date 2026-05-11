@@ -2,15 +2,7 @@ import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 import { BabyProfile, VaccineRecord } from "@/contexts/AppContext";
 
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowAlert: true,
-    shouldPlaySound: true,
-    shouldSetBadge: true,
-    shouldShowBanner: true,
-    shouldShowList: true,
-  }),
-});
+// Note: setNotificationHandler is called once at app startup in _layout.tsx with a Platform guard.
 
 export async function requestNotificationPermission(): Promise<boolean> {
   if (Platform.OS === "web") return false;

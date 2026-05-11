@@ -52,6 +52,8 @@ export default function ChatScreen() {
 
   const topInset = Platform.OS === "web" ? 67 : insets.top;
   const bottomInset = Platform.OS === "web" ? 34 : insets.bottom;
+  // Tab bar is position:absolute (84px on web, ~49px native) — input must clear it
+  const inputBottomPad = Platform.OS === "web" ? 96 : insets.bottom + 62;
 
   const checkOfflineFAQ = (question: string): string | null => {
     const q = question.toLowerCase();
@@ -199,7 +201,7 @@ export default function ChatScreen() {
             <Ionicons name="sparkles" size={22} color={colors.primaryForeground} />
           </View>
           <View>
-            <Text style={[styles.headerTitle, { color: colors.foreground }]}>MamaCare AI</Text>
+            <Text style={[styles.headerTitle, { color: colors.foreground }]}>MotherKeya AI</Text>
             <Text style={[styles.headerSub, { color: colors.mutedForeground }]}>Your pregnancy & baby assistant</Text>
           </View>
           <TouchableOpacity
@@ -247,7 +249,7 @@ export default function ChatScreen() {
         }
       />
 
-      <View style={[styles.inputArea, { paddingBottom: bottomInset + 12, borderTopColor: colors.border, backgroundColor: colors.background }]}>
+      <View style={[styles.inputArea, { paddingBottom: inputBottomPad, borderTopColor: colors.border, backgroundColor: colors.background }]}>
         <View style={[styles.inputRow, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <TextInput
             style={[styles.textInput, { color: colors.foreground }]}

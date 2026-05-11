@@ -86,11 +86,12 @@ export default function PregnancyScreen() {
             <View style={styles.trimesterBadge}>
               <Text style={styles.trimesterText}>{trimesterLabel}</Text>
             </View>
-            <Text style={styles.heroSize}>Week {currentWeek} of 40</Text>
+            <Text style={styles.heroSize}>Baby is the size of a</Text>
             <Text style={styles.heroSizeComp}>{weekData.babySize}</Text>
+            <Text style={styles.heroMeasure}>{weekData.babyLength} · {weekData.babyWeight}</Text>
             {daysLeft !== null && (
               <Text style={styles.heroDays}>
-                {daysLeft > 0 ? `${daysLeft} days to go` : "Due date reached!"}
+                {daysLeft > 0 ? `${daysLeft} days to go` : "Due date reached! 🎉"}
               </Text>
             )}
           </View>

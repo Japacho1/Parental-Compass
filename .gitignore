@@ -47,3 +47,10 @@ Thumbs.db
 # Replit
 .cache/
 .local/
+node_modules/ 
+.local/ 
+dist/ 
+.env 
+android/ 
+ios/ 
+.expo/ 

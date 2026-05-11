@@ -1,7 +1,6 @@
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import Svg, { Line, Rect, Text as SvgText } from "react-native-svg";
 import { useColors } from "@/hooks/useColors";
 
 const SIZE_EMOJI: Record<string, { emoji: string; color: [string, string] }> = {
@@ -12,7 +11,7 @@ const SIZE_EMOJI: Record<string, { emoji: string; color: [string, string] }> = {
   "raspberry":               { emoji: "🍓", color: ["#ffb3c1", "#e8637a"] },
   "green olive":             { emoji: "🫒", color: ["#c5e8a0", "#5f8a3b"] },
   "strawberry":              { emoji: "🍓", color: ["#ffb3c1", "#e8637a"] },
-  "lime":                    { emoji: "🍋", color: ["#e8f5a0", "#b5cc18"] },
+  "lime":                    { emoji: "🍋", color: ["#feffc4", "#c8d800"] },
   "avocado":                 { emoji: "🥑", color: ["#c8f0a0", "#5b8a2e"] },
   "banana":                  { emoji: "🍌", color: ["#fff3a0", "#f5c842"] },
   "ear of corn":             { emoji: "🌽", color: ["#fff3a0", "#f5c842"] },
@@ -57,15 +56,17 @@ export default function BabySizeCard({
 
   const lengthCm = parseLengthCm(babyLength);
   const maxBarCm = 55;
-  const barWidth = 260;
-  const fillPx = Math.min((lengthCm / maxBarCm) * barWidth, barWidth);
+  const fillPct = Math.min((lengthCm / maxBarCm) * 100, 100);
 
   return (
     <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
-      <Text style={[styles.cardTitle, { color: colors.mutedForeground }]}>Baby's Size This Week</Text>
+      {/* Title */}
+      <Text style={[styles.cardTitle, { color: colors.mutedForeground }]}>
+        Baby's Size This Week
+      </Text>
 
+      {/* Emoji + measurements row */}
       <View style={styles.mainRow}>
-        {/* Emoji illustration */}
         <LinearGradient
           colors={color}
           style={styles.emojiCircle}
@@ -75,100 +76,83 @@ export default function BabySizeCard({
           <Text style={styles.emoji}>{emoji}</Text>
         </LinearGradient>
 
-        {/* Size info */}
         <View style={styles.sizeInfo}>
-          <Text style={[styles.sizeLabel, { color: colors.mutedForeground }]}>About the size of a</Text>
-          <Text style={[styles.sizeName, { color: colors.foreground }]}>{sizeComparison}</Text>
+          <Text style={[styles.sizeLabel, { color: colors.mutedForeground }]}>
+            About the size of a
+          </Text>
+          <Text style={[styles.sizeName, { color: colors.foreground }]}>
+            {sizeComparison}
+          </Text>
 
-          <View style={styles.measurements}>
-            <MeasureBadge
-              icon="📏"
-              label="Length"
-              value={babyLength}
-              bgColor={`${trimesterColor}15`}
-              textColor={trimesterColor}
-            />
-            <MeasureBadge
-              icon="⚖️"
-              label="Weight"
-              value={babyWeight}
-              bgColor={`${trimesterColor}15`}
-              textColor={trimesterColor}
-            />
+          <View style={styles.badgeRow}>
+            <View style={[styles.badge, { backgroundColor: `${trimesterColor}18` }]}>
+              <Text style={styles.badgeIcon}>📏</Text>
+              <View>
+                <Text style={[styles.badgeLabel, { color: trimesterColor }]}>Length</Text>
+                <Text style={[styles.badgeValue, { color: trimesterColor }]}>{babyLength}</Text>
+              </View>
+            </View>
+            <View style={[styles.badge, { backgroundColor: `${trimesterColor}18` }]}>
+              <Text style={styles.badgeIcon}>⚖️</Text>
+              <View>
+                <Text style={[styles.badgeLabel, { color: trimesterColor }]}>Weight</Text>
+                <Text style={[styles.badgeValue, { color: trimesterColor }]}>{babyWeight}</Text>
+              </View>
+            </View>
           </View>
         </View>
       </View>
 
-      {/* Size ruler / progress bar */}
+      {/* Size ruler */}
       {lengthCm > 0 && (
         <View style={styles.rulerSection}>
-          <Text style={[styles.rulerLabel, { color: colors.mutedForeground }]}>
-            Actual size scale (0 → 55 cm)
-          </Text>
-          <View style={[styles.rulerTrack, { backgroundColor: colors.muted }]}>
+          <View style={styles.rulerLabelRow}>
+            <Text style={[styles.rulerLabel, { color: colors.mutedForeground }]}>
+              Growth scale (0–55 cm)
+            </Text>
+            <Text style={[styles.rulerValue, { color: trimesterColor }]}>
+              Week {week}: {babyLength}
+            </Text>
+          </View>
+
+          {/* Track */}
+          <View style={[styles.rulerTrack, { backgroundColor: `${trimesterColor}20` }]}>
             <View
               style={[
                 styles.rulerFill,
                 {
-                  width: `${Math.min((lengthCm / maxBarCm) * 100, 100)}%`,
+                  width: `${fillPct}%`,
                   backgroundColor: trimesterColor,
-                },
-              ]}
-            />
-            <View
-              style={[
-                styles.rulerDot,
-                {
-                  left: `${Math.min((lengthCm / maxBarCm) * 100, 100)}%`,
-                  backgroundColor: trimesterColor,
-                  borderColor: colors.card,
                 },
               ]}
             />
           </View>
+
+          {/* Scale marks */}
           <View style={styles.rulerMarks}>
-            <Text style={[styles.rulerMark, { color: colors.mutedForeground }]}>0</Text>
-            <Text style={[styles.rulerMark, { color: colors.mutedForeground }]}>10 cm</Text>
-            <Text style={[styles.rulerMark, { color: colors.mutedForeground }]}>25 cm</Text>
-            <Text style={[styles.rulerMark, { color: colors.mutedForeground }]}>40 cm</Text>
-            <Text style={[styles.rulerMark, { color: colors.mutedForeground }]}>55 cm</Text>
+            {["0", "10 cm", "25 cm", "40 cm", "55 cm"].map((m) => (
+              <Text key={m} style={[styles.rulerMark, { color: colors.mutedForeground }]}>
+                {m}
+              </Text>
+            ))}
           </View>
-          <Text style={[styles.rulerValue, { color: trimesterColor }]}>
-            Week {week}: {babyLength}
-          </Text>
         </View>
       )}
 
-      {/* Fun context row */}
-      <View style={[styles.funFact, { backgroundColor: `${trimesterColor}10`, borderColor: `${trimesterColor}30` }]}>
+      {/* Fun fact strip */}
+      <View
+        style={[
+          styles.funFact,
+          { backgroundColor: `${trimesterColor}10`, borderColor: `${trimesterColor}28` },
+        ]}
+      >
         <Text style={styles.funFactEmoji}>{emoji}</Text>
         <Text style={[styles.funFactText, { color: colors.foreground }]}>
-          At week {week}, your baby weighs {babyWeight} and is {babyLength} long — about the size of a {sizeComparison}!
+          At week {week}, your baby weighs{" "}
+          <Text style={{ fontFamily: "Inter_600SemiBold" }}>{babyWeight}</Text> and measures{" "}
+          <Text style={{ fontFamily: "Inter_600SemiBold" }}>{babyLength}</Text> — about the
+          size of a {sizeComparison}!
         </Text>
-      </View>
-    </View>
-  );
-}
-
-function MeasureBadge({
-  icon,
-  label,
-  value,
-  bgColor,
-  textColor,
-}: {
-  icon: string;
-  label: string;
-  value: string;
-  bgColor: string;
-  textColor: string;
-}) {
-  return (
-    <View style={[styles.measureBadge, { backgroundColor: bgColor }]}>
-      <Text style={styles.measureIcon}>{icon}</Text>
-      <View>
-        <Text style={[styles.measureLabel, { color: textColor, opacity: 0.7 }]}>{label}</Text>
-        <Text style={[styles.measureValue, { color: textColor }]}>{value}</Text>
       </View>
     </View>
   );
@@ -182,7 +166,7 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   cardTitle: {
-    fontSize: 12,
+    fontSize: 11,
     fontFamily: "Inter_600SemiBold",
     textTransform: "uppercase",
     letterSpacing: 1,
@@ -198,37 +182,35 @@ const styles = StyleSheet.create({
     borderRadius: 50,
     alignItems: "center",
     justifyContent: "center",
-    shadowColor: "#000",
-    shadowOpacity: 0.12,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 4,
+    flexShrink: 0,
   },
   emoji: {
     fontSize: 52,
     lineHeight: 60,
+    textAlign: "center",
   },
   sizeInfo: {
     flex: 1,
-    gap: 6,
+    gap: 4,
   },
   sizeLabel: {
     fontSize: 12,
     fontFamily: "Inter_400Regular",
   },
   sizeName: {
-    fontSize: 20,
+    fontSize: 18,
     fontFamily: "Inter_700Bold",
     textTransform: "capitalize",
-    lineHeight: 26,
-  },
-  measurements: {
-    flexDirection: "row",
+    lineHeight: 24,
     flexWrap: "wrap",
-    gap: 8,
-    marginTop: 4,
   },
-  measureBadge: {
+  badgeRow: {
+    flexDirection: "row",
+    gap: 8,
+    marginTop: 6,
+    flexWrap: "wrap",
+  },
+  badge: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
@@ -236,57 +218,51 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 10,
   },
-  measureIcon: {
-    fontSize: 14,
+  badgeIcon: {
+    fontSize: 13,
   },
-  measureLabel: {
+  badgeLabel: {
     fontSize: 10,
     fontFamily: "Inter_400Regular",
+    opacity: 0.75,
   },
-  measureValue: {
+  badgeValue: {
     fontSize: 13,
     fontFamily: "Inter_700Bold",
   },
   rulerSection: {
     gap: 6,
   },
+  rulerLabelRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
   rulerLabel: {
     fontSize: 11,
     fontFamily: "Inter_400Regular",
   },
+  rulerValue: {
+    fontSize: 11,
+    fontFamily: "Inter_700Bold",
+  },
   rulerTrack: {
-    height: 8,
-    borderRadius: 4,
-    position: "relative",
-    overflow: "visible",
+    height: 10,
+    borderRadius: 5,
+    overflow: "hidden",
   },
   rulerFill: {
-    height: 8,
-    borderRadius: 4,
-  },
-  rulerDot: {
-    position: "absolute",
-    width: 16,
-    height: 16,
-    borderRadius: 8,
-    borderWidth: 2,
-    top: -4,
-    marginLeft: -8,
+    height: 10,
+    borderRadius: 5,
   },
   rulerMarks: {
     flexDirection: "row",
     justifyContent: "space-between",
-    marginTop: 4,
+    marginTop: 3,
   },
   rulerMark: {
     fontSize: 9,
     fontFamily: "Inter_400Regular",
-  },
-  rulerValue: {
-    fontSize: 12,
-    fontFamily: "Inter_700Bold",
-    textAlign: "center",
-    marginTop: 2,
   },
   funFact: {
     flexDirection: "row",
@@ -297,7 +273,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   funFactEmoji: {
-    fontSize: 28,
+    fontSize: 26,
+    flexShrink: 0,
   },
   funFactText: {
     flex: 1,
